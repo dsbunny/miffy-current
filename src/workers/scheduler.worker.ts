@@ -6,17 +6,17 @@
 import 'core-js/stable';
 import * as Comlink from 'comlink';
 import { DateTime } from 'luxon';
-import { Scheduler, SchedulerWorker } from '../lib/scheduler.js';
+import { SchedulerWorker } from '../lib/scheduler.js';
 import { BasicScheduler } from '../lib/basic-scheduler.js';
 import { HashDecl, ScopedMediaDecl } from '../lib/media.js';
 
 console.info('SCHEDULER: WebWorker started.');
-const scheduler: Scheduler = globalThis.dsbunny.scheduler = new BasicScheduler();
-scheduler.autoplay = false;
-scheduler.addEventListener('loadeddata', () => {
+self.dsbunny = { scheduler: new BasicScheduler() };
+self.dsbunny.scheduler.autoplay = false;
+self.dsbunny.scheduler.addEventListener('loadeddata', () => {
 	console.log(`SCHEDULER: Media list loaded.`);
 	(async() => {
-		for(const sources of scheduler.sources) {
+		for(const sources of self.dsbunny.scheduler.sources) {
 			console.log(`SCHEDULER: Preparing scope "${sources.scope}" with ${sources.entries.length} entries.`);
 			await renderer.setSources(sources.scope, sources.entries);
 
@@ -60,7 +60,7 @@ Comlink.expose({
 		join: (decl: any) => Promise<void>,
 		leave: () => Promise<void>,
 	): void {
-		scheduler.exposeNetwork(join, leave);
+		self.dsbunny.scheduler.exposeNetwork(join, leave);
 	},
 	setSource(
 		src: string,
@@ -71,19 +71,19 @@ Comlink.expose({
 		md5: string,
 	): void {
 		console.log(`SCHEDULER: ${JSON.stringify({src, expires, size, hash, integrity, md5})}`);
-		scheduler.src_md5 = md5;
-		scheduler.src_integrity = integrity;
-		scheduler.src_hash = hash;
-		scheduler.src_size = size;
-		scheduler.src_expires = expires;
-		scheduler.src = src;
+		self.dsbunny.scheduler.src_md5 = md5;
+		self.dsbunny.scheduler.src_integrity = integrity;
+		self.dsbunny.scheduler.src_hash = hash;
+		self.dsbunny.scheduler.src_size = size;
+		self.dsbunny.scheduler.src_expires = expires;
+		self.dsbunny.scheduler.src = src;
 	},
 	// Plural meaning sources of set source.
 	getScopedSources(): ScopedMediaDecl[] {
-		return scheduler.sources;
+		return self.dsbunny.scheduler.sources;
 	},
 	async play(): Promise<void> {
-		await scheduler.play();
+		await self.dsbunny.scheduler.play();
 		prepareNextUpdate();
 	},
 	pause(): void {
@@ -102,10 +102,10 @@ function update(_timestamp: DOMHighResTimeStamp): void {
 	(async () => {
 		try {
 			const now = DateTime.local();
-			scheduler.update(now);
+			self.dsbunny.scheduler.update(now);
 			// Serialize the state to forward to the renderer.
 			if(typeof renderer !== 'undefined') {
-				const state = scheduler.state(now);
+				const state = self.dsbunny.scheduler.state(now);
 				await renderer.setState(state);
 			}
 			prepareNextUpdate();
