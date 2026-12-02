@@ -3007,7 +3007,7 @@ class ServiceWorkerPrefetch extends EventTarget {
             console.log(`PREFETCH: Now controlled by:`, navigator.serviceWorker.controller);
         });
         // Note href not URL.
-        const href = new URL('./prefetch.bundle.js', import.meta.url).href;
+        const href = new URL('./prefetch.bundle.js?v=5b351cb2e88e64279d5f3aa68b5179d70745c1d89adabc6ea35c27a45a210ea0', import.meta.url).href;
         const serviceWorkerOptions = {
             scope: '/',
             type: 'module',
@@ -3168,7 +3168,8 @@ let WebPlaylistElement = class WebPlaylistElement extends LitElement {
     get debugRenderer() { return this._renderer; }
     get debugCluster() { return this._cluster; }
     _createWorker() {
-        return new Worker(new URL('../dist/scheduler.bundle.js', import.meta.url).pathname, {
+        const url = new URL('../dist/scheduler.bundle.js?v=3e59075f884cf44e3ec010d477bccfb56ef8741c6873ff0b818e464f1695bf6c', import.meta.url);
+        return new Worker(url.pathname + url.search, {
             type: 'module',
             credentials: 'omit',
             name: 'Scheduler', // Shown in debugger.
@@ -3919,7 +3920,7 @@ let LunaPlaylistElement = class LunaPlaylistElement extends WebPlaylistElement {
 	`; }
     // Cannot access absolute file:// URLs from LG WebOS.
     _createWorker() {
-        return new Worker('./dist/scheduler.bundle~chrome53.js', {
+        return new Worker('./dist/scheduler.bundle~chrome53.js?v=30f6e43566451ff75b4901e79fccecdbb04512b4d5a05cd29bb4283b457a0e4b', {
             type: 'classic',
             credentials: 'omit',
             name: 'Scheduler', // Shown in debugger.

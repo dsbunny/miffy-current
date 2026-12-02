@@ -45013,13 +45013,14 @@ class CalendarSchedule {
     // Use relative path on local file system due to LG WebOS security policy.
     _workerFactory() {
         if (location.protocol === 'file:') {
-            return new Worker('../dist/calendar.bundle~chrome53.js', {
+            return new Worker('../dist/calendar.bundle~chrome53.js?v=dbbfb078b69c46cf435bb83cd7cfdb77059cd58b21a2c248ce068e3dcf05b09a', {
                 type: 'classic',
                 credentials: 'omit',
                 name: `Calendar - ${this.shortId}`,
             });
         }
-        return new Worker(new URL('../dist/calendar.bundle.js', location.href).pathname, {
+        const url = new URL('../dist/calendar.bundle.js?v=2e72068fda3df66ac7ae25ec0c5191729c29d0048aa6f094f21d6e9cbd5c9014', location.href);
+        return new Worker(url.pathname + url.search, {
             type: 'module',
             credentials: 'omit',
             name: `Calendar - ${this.shortId}`,
@@ -46103,6 +46104,7 @@ class BasicScheduler extends EventTarget$1 {
 // Copyright 2025 Digital Signage Bunny Corp. Use of this source code is
 // governed by an MIT-style license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
+/// <reference path="./types/global.d.ts" />
 console.info('SCHEDULER: WebWorker started.');
 self.dsbunny = { scheduler: new BasicScheduler() };
 self.dsbunny.scheduler.autoplay = false;

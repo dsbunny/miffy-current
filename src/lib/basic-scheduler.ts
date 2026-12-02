@@ -238,7 +238,8 @@ export class CalendarSchedule {
 				name: `Calendar - ${this.shortId}`,
 			});
 		}
-		return new Worker(new URL('../dist/calendar.bundle.js', location.href).pathname, {
+		const url = new URL('../dist/calendar.bundle.js', location.href);
+		return new Worker(url.pathname + url.search, {
 			type: 'module',
 			credentials: 'omit',
 			name: `Calendar - ${this.shortId}`,

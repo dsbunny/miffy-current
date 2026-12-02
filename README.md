@@ -8,6 +8,11 @@ To build:
 ```
 npm run build
 ```
+Worker URLs in the generated bundles include SHA-256 hashes of the corresponding
+worker files. The build produces calendar workers before scheduler workers, then
+the application bundles, so changes propagate through dependent versions. The
+`build:esm` and `build:systemjs` commands also rebuild all worker consumers to
+keep their versions consistent.
 
 ## Testing Instructions
 To test:
@@ -29,6 +34,10 @@ npm run test:e2e
 npm run test:typecheck
 npm run test:coverage
 ```
+
+`test:typecheck` builds the worker and element projects first. Workers use
+WebWorker types, elements use DOM types, and shared worker libraries are
+checked in both environments.
 
 Coverage writes HTML, LCOV, and JSON to `coverage/`. The coverage command
 currently fails its planned gates: 90% statements and branches overall and

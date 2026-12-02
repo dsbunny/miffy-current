@@ -75,15 +75,13 @@
 		"zod": "^4.3.6"
 	},
 	"scripts": {
-		"build": "pnpm run compile && pnpm run build:esm && pnpm run build:systemjs",
+		"build": "pnpm run compile && rollup -c rollup.build.mjs",
 		"compile": "tsc -b src/elements",
-		"build:esm": "rollup -c rollup.esm.mjs",
-		"build:systemjs": "rollup -c rollup.systemjs.mjs",
 		"test": "tsx --tsconfig common-tsconfig.json --test --experimental-test-module-mocks --test-reporter spec \"test/**/*.test.ts\"",
 		"test:watch": "tsx --tsconfig common-tsconfig.json --test --experimental-test-module-mocks --test-reporter spec --watch \"test/**/*.test.ts\"",
 		"test:coverage": "node test/helpers/coverage.mjs",
 		"test:e2e": "tsx --tsconfig common-tsconfig.json --test --experimental-test-module-mocks --test-reporter spec \"test/e2e/**/*.test.ts\"",
-		"test:typecheck": "tsc -p test/tsconfig.json"
+		"test:typecheck": "pnpm run compile && tsc -p test/tsconfig.json"
 	},
 	"author": "Steve-o <fnjordy@gmail.com>",
 	"license": "MIT",

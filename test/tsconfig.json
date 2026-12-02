@@ -3,9 +3,12 @@
 	"compilerOptions": {
 		"composite": false,
 		"noEmit": true,
-		"lib": ["esnext", "dom", "dom.iterable", "webworker"],
+		"lib": ["esnext", "dom", "dom.iterable"],
 		"types": ["node"]
 	},
 	"include": ["**/*.ts", "../src/lib/subworkers.d.ts"],
-	"exclude": []
+	"exclude": [],
+	"references": [
+		{ "path": "../src/workers" }
+	]
 }

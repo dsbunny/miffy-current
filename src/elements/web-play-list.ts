@@ -135,7 +135,8 @@ export class WebPlaylistElement extends LitElement {
 	get debugCluster() { return this._cluster; }
 
 	protected _createWorker(): Worker {
-		return new Worker(new URL('../dist/scheduler.bundle.js', import.meta.url).pathname, {
+		const url = new URL('../dist/scheduler.bundle.js', import.meta.url);
+		return new Worker(url.pathname + url.search, {
 			type: 'module',
 			credentials: 'omit',
 			name: 'Scheduler',  // Shown in debugger.

@@ -1712,7 +1712,7 @@ class ServiceWorkerPrefetch extends EventTarget$1 {
             console.log(`PREFETCH: Now controlled by:`, navigator.serviceWorker.controller);
         });
         // Note href not URL.
-        const href = new URL('./prefetch.bundle.js', import.meta.url).href;
+        const href = new URL('./prefetch.bundle.js?v=5b351cb2e88e64279d5f3aa68b5179d70745c1d89adabc6ea35c27a45a210ea0', import.meta.url).href;
         const serviceWorkerOptions = {
             scope: '/',
             type: 'module',
@@ -1873,7 +1873,8 @@ let WebPlaylistElement = class WebPlaylistElement extends LitElement {
     get debugRenderer() { return this._renderer; }
     get debugCluster() { return this._cluster; }
     _createWorker() {
-        return new Worker(new URL('../dist/scheduler.bundle.js', import.meta.url).pathname, {
+        const url = new URL('../dist/scheduler.bundle.js?v=3e59075f884cf44e3ec010d477bccfb56ef8741c6873ff0b818e464f1695bf6c', import.meta.url);
+        return new Worker(url.pathname + url.search, {
             type: 'module',
             credentials: 'omit',
             name: 'Scheduler', // Shown in debugger.

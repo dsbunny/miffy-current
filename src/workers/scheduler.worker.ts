@@ -3,6 +3,10 @@
 // governed by an MIT-style license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 
+/// <reference path="./types/global.d.ts" />
+
+declare const self: DedicatedWorkerGlobalScope;
+
 import 'core-js/stable';
 import * as Comlink from 'comlink';
 import { DateTime } from 'luxon';

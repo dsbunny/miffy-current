@@ -10,19 +10,17 @@ describe('scheduler worker', () => {
 		let onRescheduled: (() => void) | undefined;
 		const rescheduled = new Promise<void>((resolve) => { onRescheduled = resolve; });
 		const previousSelf = Object.getOwnPropertyDescriptor(globalThis, 'self');
-		const fakeSelf = {
-			setTimeout(callback: () => void) {
-				const id = ++nextId;
-				timers.set(id, callback);
-				if (id === 2) onRescheduled?.();
-				return id;
-			},
-			clearTimeout(id: number) { timers.delete(id); },
-		};
-		Object.defineProperty(globalThis, 'self', { configurable: true, value: fakeSelf });
+		const previousScheduler = Object.getOwnPropertyDescriptor(globalThis, 'dsbunny');
+		const previousSetTimeout = Object.getOwnPropertyDescriptor(globalThis, 'setTimeout');
+		const previousClearTimeout = Object.getOwnPropertyDescriptor(globalThis, 'clearTimeout');
+		Object.defineProperty(globalThis, 'self', { configurable: true, value: globalThis });
 		t.after(() => {
 			if (previousSelf) Object.defineProperty(globalThis, 'self', previousSelf);
 			else Reflect.deleteProperty(globalThis, 'self');
+			if (previousScheduler) Object.defineProperty(globalThis, 'dsbunny', previousScheduler);
+			else Reflect.deleteProperty(globalThis, 'dsbunny');
+			if (previousSetTimeout) Object.defineProperty(globalThis, 'setTimeout', previousSetTimeout);
+			if (previousClearTimeout) Object.defineProperty(globalThis, 'clearTimeout', previousClearTimeout);
 		});
 		t.mock.method(performance, 'now', () => 0);
 		t.mock.timers.enable({ apis: ['Date'], now: Date.UTC(2024, 0, 1) });
@@ -61,7 +59,20 @@ describe('scheduler worker', () => {
 			exports: { BasicScheduler: FakeScheduler },
 		});
 		await import('../../src/workers/scheduler.worker.js');
-		Object.defineProperty(globalThis, 'self', { configurable: true, value: fakeSelf });
+		assert.equal(globalThis.self, globalThis);
+		Object.defineProperty(globalThis, 'setTimeout', {
+			configurable: true,
+			value(callback: () => void) {
+				const id = ++nextId;
+				timers.set(id, callback);
+				if (id === 2) onRescheduled?.();
+				return id;
+			},
+		});
+		Object.defineProperty(globalThis, 'clearTimeout', {
+			configurable: true,
+			value(id: number) { timers.delete(id); },
+		});
 		const worker = api;
 		const subject = scheduler;
 		assert.ok(worker, 'scheduler worker did not expose its API');
