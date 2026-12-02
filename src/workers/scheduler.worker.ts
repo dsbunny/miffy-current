@@ -11,7 +11,7 @@ import { BasicScheduler } from '../lib/basic-scheduler.js';
 import { HashDecl, ScopedMediaDecl } from '../lib/media.js';
 
 console.info('SCHEDULER: WebWorker started.');
-const scheduler: Scheduler = new BasicScheduler();
+const scheduler: Scheduler = globalThis.dsbunny.scheduler = new BasicScheduler();
 scheduler.autoplay = false;
 scheduler.addEventListener('loadeddata', () => {
 	console.log(`SCHEDULER: Media list loaded.`);

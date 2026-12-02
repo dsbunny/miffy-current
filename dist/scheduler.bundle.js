@@ -46096,7 +46096,7 @@ class BasicScheduler extends EventTarget$1 {
 // governed by an MIT-style license that can be found in the LICENSE file or at
 // https://opensource.org/licenses/MIT.
 console.info('SCHEDULER: WebWorker started.');
-const scheduler = new BasicScheduler();
+const scheduler = globalThis.dsbunny.scheduler = new BasicScheduler();
 scheduler.autoplay = false;
 scheduler.addEventListener('loadeddata', () => {
     console.log(`SCHEDULER: Media list loaded.`);
